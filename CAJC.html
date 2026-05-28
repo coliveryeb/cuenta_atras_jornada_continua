@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jornada Continua • Cuenta Regresiva</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+
+        :root {
+            --accent: #a855f7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0a0a2e 0%, #1a0b2e 50%, #0f172a 100%);
+            color: white;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Fondo moderno con partículas sutiles */
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 60%);
+            animation: pulse 15s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 3rem;
+        }
+
+        .title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 600;
+            letter-spacing: -4px;
+            background: linear-gradient(90deg, #ffffff, #c026d3, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px rgba(168, 85, 247, 0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #c4c4f8;
+            opacity: 0.9;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .event-date {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(12px);
+            padding: 12px 32px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255,255,255,0.2);
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            box-shadow: 0 10px 30px -10px rgb(168 85 247);
+        }
+
+        .countdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 32px;
+            padding: 2.5rem 1.5rem;
+            box-shadow: 
+                0 25px 50px -12px rgb(0 0 0 / 0.25),
+                inset 0 2px 0 rgba(255,255,255,0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 40%;
+            height: 300%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(255,255,255,0.3),
+                transparent
+            );
+            transform: skewX(-25deg);
+            animation: shine 6s linear infinite;
+            opacity: 0.15;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-150%) skewX(-25deg); }
+            100% { transform: translateX(300%) skewX(-25deg); }
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 35px 60px -15px rgb(168 85 247 / 0.4);
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+
+        .number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(4rem, 10vw, 7rem);
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: -6px;
+            color: #fff;
+            text-shadow: 
+                0 0 30px var(--accent),
+                0 0 60px rgba(168, 85, 247, 0.6);
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #c4c4f8;
+            opacity: 0.85;
+            position: relative;
+        }
+
+        .label::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 9999px;
+            opacity: 0.6;
+        }
+
+        .separator {
+            position: absolute;
+            top: 50%;
+            right: -1rem;
+            font-size: 3rem;
+            font-weight: 300;
+            color: rgba(168, 85, 247, 0.3);
+            transform: translateY(-50%);
+            display: none;
+        }
+
+        .completed {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .completed h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(3.5rem, 7vw, 5.5rem);
+            font-weight: 600;
+            letter-spacing: -3px;
+            background: linear-gradient(90deg, #fff, #e0a3ff, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer {
+            margin-top: 4rem;
+            font-size: 1rem;
+            opacity: 0.7;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer span {
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .current-datetime {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(12px);
+            padding: 10px 28px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255,255,255,0.12);
+            margin-top: 2.5rem;
+            font-size: 0.95rem;
+            color: #c4c4f8;
+            opacity: 0.85;
+        }
+
+        .current-datetime .now-label {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0.6;
+            font-weight: 600;
+        }
+
+        .current-datetime .now-time {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .current-datetime .now-date {
+            font-size: 0.85rem;
+            opacity: 0.75;
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="event-date">
+                <span style="font-size: 1.75rem;">📅</span>
+                29 de mayo de 2026
+            </div>
+            <h1 class="title">Jornada Continua</h1>
+            <p class="subtitle">Cuenta regresiva oficial</p>
+        </div>
+
+        <!-- Fecha y hora actual -->
+        <div class="current-datetime">
+            <span class="now-label">Ahora mismo</span>
+            <span class="now-time" id="currentTime">--:--:--</span>
+            <span class="now-date" id="currentDate">--</span>
+        </div>
+
+        <!-- Countdown -->
+        <div id="countdown" class="countdown">
+            <!-- Día -->
+            <div class="card">
+                <div class="number" id="days">00</div>
+                <div class="label">Días</div>
+            </div>
+
+            <!-- Hora -->
+            <div class="card">
+                <div class="number" id="hours">00</div>
+                <div class="label">Horas</div>
+            </div>
+
+            <!-- Minuto -->
+            <div class="card">
+                <div class="number" id="minutes">00</div>
+                <div class="label">Minutos</div>
+            </div>
+
+            <!-- Segundo -->
+            <div class="card">
+                <div class="number" id="seconds">00</div>
+                <div class="label">Segundos</div>
+            </div>
+        </div>
+
+        <!-- Mensaje final -->
+        <div id="completed" class="completed">
+            <div style="font-size: 6rem; filter: drop-shadow(0 0 40px #a855f7);">🎉</div>
+            <h2>¡JORNADA CONTINUA HA INICIADO!</h2>
+            <p style="font-size: 1.5rem; max-width: 600px; opacity: 0.9;">
+                El momento ha llegado. Prepárate para una jornada inolvidable.
+            </p>
+            <button onclick="location.reload()" 
+                    style="margin-top: 1rem; padding: 16px 40px; font-size: 1.25rem; font-weight: 600; background: linear-gradient(90deg, #a855f7, #c026d3); border: none; border-radius: 9999px; color: white; cursor: pointer; box-shadow: 0 10px 30px rgba(168,85,247,0.5); transition: all 0.3s;">
+                Reiniciar cuenta regresiva
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <span>🚀</span>
+            <p>Preparados. Listos. ... </p>
+            <span>🚀</span>
+        </div>
+    </div>
+
+    <script>
+        // Fecha objetivo: 29 de mayo de 2026 a las 00:00 (hora local del navegador)
+        const targetDate = new Date(2026, 4, 29, 0, 0, 0).getTime();
+
+        // Elementos del DOM
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const countdownContainer = document.getElementById('countdown');
+        const completedContainer = document.getElementById('completed');
+
+        // Función principal de cuenta regresiva
+        function updateCountdown() {
+            const now = new Date().getTime();
+            let distance = targetDate - now;
+
+            // Si ya pasó la fecha
+            if (distance < 0) {
+                countdownContainer.style.display = 'none';
+                completedContainer.style.display = 'flex';
+                return;
+            }
+
+            // Cálculos
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Actualizar valores con efecto de escala
+            function updateWithEffect(el, value) {
+                el.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    el.textContent = value < 10 ? '0' + value : value;
+                    el.style.transform = 'scale(1)';
+                }, 50);
+            }
+
+            updateWithEffect(daysEl, days);
+            updateWithEffect(hoursEl, hours);
+            updateWithEffect(minutesEl, minutes);
+            updateWithEffect(secondsEl, seconds);
+        }
+
+        // Fecha y hora actual
+        const currentTimeEl = document.getElementById('currentTime');
+        const currentDateEl = document.getElementById('currentDate');
+
+        function updateCurrentDateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateStr = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            currentTimeEl.textContent = timeStr;
+            currentDateEl.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        }
+
+        // Iniciar la cuenta regresiva
+        function startCountdown() {
+            // Primera ejecución inmediata
+            updateCountdown();
+            updateCurrentDateTime();
+            
+            // Actualizar cada segundo
+            const interval = setInterval(() => {
+                updateCountdown();
+                updateCurrentDateTime();
+            }, 1000);
+
+            // Limpieza al llegar a cero (por si acaso)
+            return interval;
+        }
+
+        // Iniciar todo al cargar la página
+        window.onload = function() {
+            startCountdown();
+            
+            // Efecto de brillo en el título cada 8 segundos
+            setInterval(() => {
+                const title = document.querySelector('.title');
+                title.style.transition = 'all 0.6s';
+                title.style.filter = 'brightness(1.3)';
+                setTimeout(() => {
+                    title.style.filter = 'brightness(1)';
+                }, 600);
+            }, 8000);
+        };
+    </script>
+</body>
+</html>
